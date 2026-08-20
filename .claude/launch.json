@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "supersim6",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "serve", "supersim6", "-l", "4321"],
+      "port": 4321
+    }
+  ]
+}
