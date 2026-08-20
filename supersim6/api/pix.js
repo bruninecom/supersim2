@@ -65,7 +65,9 @@ module.exports = async function handler(req, res) {
 
     var createdAtMs = Date.now();
 
-    // UTMify: registra o pedido como "waiting_payment" (fire-and-forget — não bloqueia o PIX).
+    // UTMify: registra o pedido como "waiting_payment".
+    // Precisa de await: em serverless a função é congelada assim que a resposta é enviada,
+    // então promessa não-aguardada morre antes de completar. Falha aqui nunca impede o PIX.
     // orderId = txid da AllowPay (o /api/utmify-paid usa o MESMO id pra dar upsert em "paid").
     try {
       var order = utmify.buildOrder({
@@ -77,10 +79,9 @@ module.exports = async function handler(req, res) {
         utms: b.utms,
         ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || null,
       });
-      utmify.sendOrder(order).then(function (r) {
-        if (r.httpStatus !== 200) console.error('[api/pix] UTMify waiting falhou', r.httpStatus, JSON.stringify(r.data));
-      }).catch(function (e) { console.error('[api/pix] UTMify erro', e && e.message); });
-    } catch (e) { console.error('[api/pix] UTMify build erro', e && e.message); }
+      var ur = await utmify.sendOrder(order);
+      if (ur.httpStatus !== 200) console.error('[api/pix] UTMify waiting falhou', ur.httpStatus, JSON.stringify(ur.data));
+    } catch (e) { console.error('[api/pix] UTMify erro', e && e.message); }
 
     return res.status(200).json({
       success: true,
