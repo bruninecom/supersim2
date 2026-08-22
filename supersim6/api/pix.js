@@ -80,7 +80,7 @@ module.exports = async function handler(req, res) {
         ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || null,
       });
       var ur = await utmify.sendOrder(order);
-      if (ur.httpStatus !== 200) console.error('[api/pix] UTMify waiting falhou', ur.httpStatus, JSON.stringify(ur.data));
+      if (ur.httpStatus < 200 || ur.httpStatus >= 300) console.error('[api/pix] UTMify waiting falhou', ur.httpStatus, JSON.stringify(ur.data));
     } catch (e) { console.error('[api/pix] UTMify erro', e && e.message); }
 
     return res.status(200).json({

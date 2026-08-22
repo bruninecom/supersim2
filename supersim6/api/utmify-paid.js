@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
       ip: (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || null,
     });
     var r = await utmify.sendOrder(order);
-    if (r.httpStatus !== 200) {
+    if (r.httpStatus < 200 || r.httpStatus >= 300) {
       console.error('[utmify-paid] falhou', r.httpStatus, JSON.stringify(r.data));
       return res.status(502).json({ ok: false });
     }

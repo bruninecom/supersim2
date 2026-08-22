@@ -77,12 +77,16 @@ function buildOrder(opts) {
 }
 
 async function sendOrder(payload) {
+  if (!UTMIFY_TOKEN) {
+    console.error('[utmify] UTMIFY_API_TOKEN ausente');
+  }
   var resp = await fetch(UTMIFY_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-token': UTMIFY_TOKEN },
     body: JSON.stringify(payload),
   });
   var data = await resp.json().catch(function () { return {}; });
+  console.log('[utmify] Orders API', resp.status, 'orderId', payload.orderId);
   return { httpStatus: resp.status, data: data };
 }
 
