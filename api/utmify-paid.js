@@ -1,0 +1,1 @@
+module.exports = require('../supersim6/api/utmify-paid.js');
