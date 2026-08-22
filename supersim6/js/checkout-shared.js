@@ -382,6 +382,8 @@ var _pixTimerSecs = 900;
 var _pixCurrentTxn = null;
 var _pixCurrentAmount = 0;
 var _pixCurrentUpKey = '';
+var _pixUtmifySent = false;
+var _pixUtmifyInFlight = false;
 var _pixPurchaseFired = false;
 var _pixInFlight = false;
 
@@ -390,21 +392,7 @@ function _pixFirePurchase() {
   if (_pixPurchaseFired || !_pixCurrentTxn) return;
   _pixPurchaseFired = true;
 
-  // UTMify: marca a venda como "paid" (server-side segura o token). Roda antes do guard do fbq.
-  try {
-    var _nome = '', _cpf = '', _email = '', _phone = '';
-    try {
-      _nome  = localStorage.getItem('nome') || '';
-      _cpf   = localStorage.getItem('cpf')  || '';
-      _email = localStorage.getItem('email') || '';
-      _phone = localStorage.getItem('telefone') || localStorage.getItem('telephone') || '';
-    } catch (e) {}
-    fetch('/api/utmify-paid', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ txnId: _pixCurrentTxn, upKey: _pixCurrentUpKey, nome: _nome, cpf: _cpf, email: _email, phone: _phone, utms: getUtms() }),
-      keepalive: true,
-    }).catch(function () {});
-  } catch (e) {}
+  _pixSendUtmifyPaid();
 
   if (typeof fbq !== 'function') return;
   fbq('track', 'Purchase', { value: Number(_pixCurrentAmount) || 0, currency: 'BRL' }, { eventID: String(_pixCurrentTxn) });
@@ -413,6 +401,35 @@ function _pixFirePurchase() {
   if (base === 'seguro') {
     fbq('trackCustom', 'PurchaseFront', { value: Number(_pixCurrentAmount) || 0, currency: 'BRL' }, { eventID: String(_pixCurrentTxn) + '_front' });
   }
+}
+
+function _pixSendUtmifyPaid(attempt) {
+  if (_pixUtmifySent || _pixUtmifyInFlight || !_pixCurrentTxn) return;
+  attempt = attempt || 1;
+  _pixUtmifyInFlight = true;
+
+  var _nome = '', _cpf = '', _email = '', _phone = '';
+  try {
+    _nome  = localStorage.getItem('nome') || '';
+    _cpf   = localStorage.getItem('cpf') || '';
+    _email = localStorage.getItem('email') || '';
+    _phone = localStorage.getItem('telefone') || localStorage.getItem('telephone') || '';
+  } catch (e) {}
+
+  fetch('/api/utmify-paid', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ txnId: _pixCurrentTxn, upKey: _pixCurrentUpKey, nome: _nome, cpf: _cpf, email: _email, phone: _phone, utms: getUtms() }),
+    keepalive: true,
+  }).then(function (response) {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    _pixUtmifySent = true;
+  }).catch(function () {
+    if (attempt < 3) {
+      setTimeout(function () { _pixUtmifyInFlight = false; _pixSendUtmifyPaid(attempt + 1); }, attempt * 1000);
+    }
+  }).finally(function () {
+    if (_pixUtmifySent || attempt >= 3) _pixUtmifyInFlight = false;
+  });
 }
 
 function redirect(upKey) {
@@ -427,6 +444,8 @@ function _pixOpenModal(upKey) {
 
   modal.style.display = 'flex';
   _pixPurchaseFired = false;
+  _pixUtmifySent = false;
+  _pixUtmifyInFlight = false;
   _pixCurrentUpKey = upKey;
 
   // event_ids p/ dedup: dispara no navegador com {eventID} e manda os MESMOS ids p/ a CAPI (/api/pix)
