@@ -49,16 +49,16 @@ function _sha256Hex(s) {
 // telefone padrão Meta: só dígitos com DDI 55 na frente
 function _phoneBR(p) { var d = (p || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11 && d.indexOf('55') !== 0) d = '55' + d; return d; }
 
-// ViewContent automático — detecta o upsell pela URL e dispara ao carregar a página
-(function() {
-  var m = window.location.pathname.match(/\/(up\d+)\//);
-  if (!m) return;
-  var prod = PIX_PRODUCTS[m[1]];
-  if (!prod) return;
-  _waitFbq(function() {
-    fbq('track', 'ViewContent', { content_name: prod.name, value: prod.price, currency: 'BRL', content_category: 'Taxa SuperSim' });
-  });
-})();
+/* ───────── Facebook: SOMENTE a oferta principal (front) envia eventos ─────────
+   Upsells (up1..up12 e seus downsells) nao disparam Pixel nem CAPI: eram contados
+   como conversao e distorciam o CPA das campanhas.
+   O UTMify continua recebendo TUDO — front e upsells — via /api/pix (waiting_payment)
+   e /api/utmify-paid (paid), que ficam fora de qualquer bloqueio abaixo. */
+function _isFront(upKey) {
+  return String(upKey || '').replace('_ds', '') === 'seguro';
+}
+
+// ViewContent automatico dos upsells: DESLIGADO de proposito (so o front vai pro Facebook).
 
 // external_id persistente — mesmo id usado no topo do funil (costura jornada anônima→identificada)
 function _persistEid() {
@@ -93,7 +93,7 @@ function _persistEid() {
         if (ext.length) ud.external_id = ext;
         if (parts[0]) ud.fn = await _sha256Hex(parts[0]);
         if (parts.length > 1) ud.ln = await _sha256Hex(parts[parts.length - 1]);
-        fbq('init', '1537564750821292', ud);
+        fbq('init', '2960215080997105', ud);
       } catch(e) {}
     })();
   });
@@ -395,12 +395,10 @@ function _pixFirePurchase() {
   _pixSendUtmifyPaid();
 
   if (typeof fbq !== 'function') return;
+  // Upsell: nada vai pro Facebook. O UTMify ja foi notificado acima (/api/utmify-paid).
+  if (!_isFront(_pixCurrentUpKey)) return;
   fbq('track', 'Purchase', { value: Number(_pixCurrentAmount) || 0, currency: 'BRL' }, { eventID: String(_pixCurrentTxn) });
-  // Venda da oferta PRINCIPAL (front = seguro) → evento custom separado p/ otimizar aquisição
-  var base = (_pixCurrentUpKey || '').replace('_ds', '');
-  if (base === 'seguro') {
-    fbq('trackCustom', 'PurchaseFront', { value: Number(_pixCurrentAmount) || 0, currency: 'BRL' }, { eventID: String(_pixCurrentTxn) + '_front' });
-  }
+  fbq('trackCustom', 'PurchaseFront', { value: Number(_pixCurrentAmount) || 0, currency: 'BRL' }, { eventID: String(_pixCurrentTxn) + '_front' });
 }
 
 function _pixSendUtmifyPaid(attempt) {
@@ -451,7 +449,7 @@ function _pixOpenModal(upKey) {
   // event_ids p/ dedup: dispara no navegador com {eventID} e manda os MESMOS ids p/ a CAPI (/api/pix)
   var _icEventId = genEventId('ic');
   var _leadEventId = genEventId('lead');
-  if (typeof fbq === 'function') {
+  if (typeof fbq === 'function' && _isFront(upKey)) {
     var _prod = PIX_PRODUCTS[upKey];
     fbq('track', 'InitiateCheckout', _prod ? { value: _prod.price, currency: 'BRL', content_name: _prod.name } : {}, { eventID: _icEventId });
     fbq('track', 'Lead', {}, { eventID: _leadEventId });
@@ -521,7 +519,7 @@ function _pixOpenModal(upKey) {
     document.getElementById('pix-loading').style.display = 'none';
     document.getElementById('pix-content').style.display = 'block';
     // AddPaymentInfo (viu o QR) — navegador + CAPI com dedup pelo mesmo eventID
-    if (typeof fbq === 'function') {
+    if (typeof fbq === 'function' && _isFront(_pixCurrentUpKey)) {
       var _apiEventId = genEventId('api');
       fbq('track', 'AddPaymentInfo', { value: data.amount, currency: 'BRL' }, { eventID: _apiEventId });
       fetch('/api/track', {
