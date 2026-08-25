@@ -28,6 +28,21 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'dados invalidos' });
   }
 
+  // Confirma na AllowPay que o pagamento existe MESMO antes de reportar venda ao UTMify.
+  // Sem isto, qualquer um poderia POSTar um txnId aqui e injetar faturamento falso no painel.
+  // O checkout só chega neste ponto depois do /api/status devolver paid, entao a consulta
+  // concorda com o fluxo legitimo. Em erro transitorio o front ainda retenta 3x.
+  try {
+    var chk = await ap.paymentStatus(dec.route, dec.txid);
+    var chkStatus = (chk.data && chk.data.status) || 'unknown';
+    if (chkStatus !== 'approved') {
+      console.error('[utmify-paid] recusado: AllowPay diz', chkStatus, 'para', dec.txid);
+      return res.status(409).json({ ok: false, error: 'pagamento nao aprovado' });
+    }
+  } catch (e) {
+    console.error('[utmify-paid] erro ao consultar AllowPay', e && e.message);
+    return res.status(502).json({ ok: false, error: 'falha ao verificar pagamento' });
+  }
   // reconstrói os mesmos dados do pedido (preço vem do servidor)
   var name = String(b.nome || '').trim() || 'Cliente SuperSim';
   var email = String(b.email || '').trim();
