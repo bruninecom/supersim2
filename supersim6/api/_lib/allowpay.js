@@ -18,7 +18,7 @@ var WEBHOOK_SECRET = process.env.ALLOWPAY_WEBHOOK_SECRET || '';
    Espelha PIX_PRODUCTS de js/checkout-shared.js. Preço em REAIS.
    O cliente manda só o upKey; o valor NUNCA vem do cliente (evita adulteração). */
 var PRODUCTS = {
-  seguro: { price: 19.48, name: 'Seguro Prestamista - SuperSim' },
+  seguro: { price: 28.63, name: 'Seguro Prestamista - SuperSim' },
   up1:  { price: 24.82, name: 'IOF - Imposto sobre Operacoes Financeiras' },
   up2:  { price: 23.91, name: 'Taxa de Verificacao de IOF' },
   up3:  { price: 18.68, name: 'Seguro Prestamista - Tarifa de Cadastro' },
@@ -32,7 +32,7 @@ var PRODUCTS = {
   up11: { price: 19.53, name: 'Taxa de Consultoria Financeira' },
   up12: { price: 31.92, name: 'Taxa de Processamento Administrativo' },
   // Downsell (50% OFF)
-  seguro_ds: { price: 9.74, name: 'Seguro Prestamista - SuperSim' },
+  seguro_ds: { price: 14.32, name: 'Seguro Prestamista - SuperSim' },
   up1_ds:  { price: 12.41, name: 'IOF - Imposto sobre Operacoes Financeiras' },
   up2_ds:  { price: 11.96, name: 'Taxa de Verificacao de IOF' },
   up3_ds:  { price: 9.34,  name: 'Seguro Prestamista - Tarifa de Cadastro' },
