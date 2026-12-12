@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel do funil · SuperSim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/painel/grid.css">
+<style>
+  :root { --bg:#f8f8f8; --card:#fff; --line:#ebe9f1; --text:#6e6b7b; --head:#5e5873; --dim:#b9b9c3; --blue:#005ae3; --green:#2c9231; --red:#ea5455; --gold:#ff9f43; --shadow:0 4px 24px 0 rgba(34,41,47,.1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; letter-spacing: .01em; }
+  body { visibility: hidden; }
+  body.ready { visibility: visible; }
+  a { color: var(--blue); }
+  .g { color: var(--green); } .r { color: var(--red); } .y { color: var(--gold); } .b { color: var(--blue); } .d { color: var(--dim); }
+
+  header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); box-shadow: 0 4px 24px 0 rgba(34,41,47,.06); }
+  .bar { max-width: 1500px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  h1 { font-size: 19.6px; margin: 0; color: var(--head); font-weight: 600; }
+  .periods { display: flex; gap: 4px; background: var(--card); border: 1px solid #d8d6de; border-radius: 6px; padding: 3px; }
+  .periods button { background: none; border: 0; color: var(--text); font: inherit; font-weight: 500; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+  .periods button.on { background: var(--blue); color: #fff; }
+  .live { display: flex; align-items: center; gap: 7px; color: var(--green); font-weight: 600; font-size: 11px; letter-spacing: 1px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: blink 1.2s infinite; }
+  .live.off { color: var(--red); } .live.off .dot { background: var(--red); }
+  @keyframes blink { 50% { opacity: .25; } }
+  .spacer { flex: 1; }
+  .clock { color: var(--dim); }
+  .btn { background: var(--card); border: 1px solid #d8d6de; color: var(--head); font: inherit; font-weight: 500; padding: 8px 14px; border-radius: 5px; cursor: pointer; }
+  .btn:hover { border-color: var(--blue); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.danger { color: var(--red); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  main { max-width: 1500px; margin: 0 auto; padding: 24px 28px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+  .card { background: var(--card); border: 0; border-radius: 6px; box-shadow: var(--shadow); padding: 21px; min-width: 0; }
+  .card .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin-bottom: 8px; }
+  .card .val { font-size: 24px; font-weight: 600; color: var(--head); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .foot { margin-top: 6px; font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .span2 { grid-column: span 2; } .span3 { grid-column: span 3; } .span6 { grid-column: span 6; }
+  .section-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .section-title h2 { font-size: 18px; margin: 0; color: var(--head); font-weight: 500; }
+  .warn { grid-column: span 6; background: rgba(255,159,67,.1); border: 1px solid rgba(255,159,67,.5); color: #c56a12; border-radius: 6px; padding: 12px 16px; display: none; }
+  .warn.show { display: block; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 8px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; }
+  th { font-size: 11px; color: var(--head); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; background: #f3f2f7; }
+  tfoot td { font-weight: 600; color: var(--head); border-bottom: 0; border-top: 1px solid var(--line); }
+  td small { display: block; color: var(--dim); font-size: 10.5px; }
+  .scroll { overflow-x: auto; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--dim); margin-left: 6px; vertical-align: middle; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { background: none; border: 1px solid #d8d6de; color: var(--text); font: inherit; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+  .tabs button.on { color: var(--blue); border-color: var(--blue); background: rgba(0,90,227,.08); }
+  select { background: #fff; color: var(--head); border: 1px solid #d8d6de; border-radius: 5px; padding: 6px 8px; font: inherit; }
+
+  .funnel .row { display: grid; grid-template-columns: 210px 1fr 150px; gap: 12px; align-items: center; margin: 7px 0; }
+  .funnel .name { color: var(--head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .funnel .track { background: #f3f2f7; border-radius: 6px; height: 22px; overflow: hidden; }
+  .funnel .fill { height: 100%; background: var(--blue); border-radius: 6px; min-width: 2px; }
+  .funnel .fill.paid { background: var(--green); }
+  .funnel .nums { text-align: right; font-size: 12px; }
+  .funnel .nums b { color: var(--head); font-size: 14px; font-weight: 600; }
+
+  .list .it { margin: 8px 0; }
+  .list .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .list .top span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .mini { height: 5px; background: #f3f2f7; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+  .list .mini div { height: 100%; background: var(--blue); }
+  .empty { color: var(--dim); font-size: 12px; padding: 8px 0; }
+
+  .feed .it { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .feed .it:last-child { border-bottom: 0; }
+  .feed .l { min-width: 0; } .feed .l div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed .rr { text-align: right; white-space: nowrap; }
+  .st-paid { color: var(--green); } .st-pending { color: var(--gold); } .st-refused, .st-refunded, .st-chargeback { color: var(--red); }
+
+  canvas#chart { width: 100%; height: 260px; display: block; }
+  .legend { display: flex; gap: 14px; font-size: 11px; color: var(--dim); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  .heatwrap { display: flex; justify-content: center; }
+  .heatbox { position: relative; width: 375px; max-height: 760px; overflow-y: auto; overflow-x: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .heatbox iframe { border: 0; width: 375px; display: block; opacity: .55; pointer-events: none; }
+  .heatbox canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .copybox { display: flex; gap: 8px; align-items: stretch; }
+  .copybox code { flex: 1; background: #f3f2f7; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 11.5px; word-break: break-all; color: var(--text); }
+
+  .toast { position: fixed; top: 76px; right: 18px; z-index: 60; background: #fff; border: 1px solid var(--green); border-radius: 6px; padding: 16px 20px; min-width: 260px; box-shadow: 0 10px 40px rgba(44,146,49,.25); transform: translateX(130%); transition: transform .35s cubic-bezier(.2,.9,.3,1.2); }
+  .toast.show { transform: translateX(0); }
+  .toast .t1 { font-weight: 700; color: var(--head); letter-spacing: .5px; }
+  .toast .t2 { color: var(--dim); font-size: 12px; margin: 4px 0 6px; }
+  .toast .t3 { font-size: 28px; font-weight: 700; color: var(--green); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 50; display: none; align-items: flex-start; justify-content: center; padding: 50px 16px; overflow-y: auto; }
+  .modal-bg.show { display: flex; }
+  .modal { width: 100%; max-width: 520px; background: var(--card); border: 0; border-radius: 6px; padding: 24px; box-shadow: var(--shadow); }
+  .modal h2 { margin: 0 0 14px; color: var(--head); font-size: 19px; font-weight: 600; }
+  .modal label { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 12px 0 5px; }
+  .modal input { width: 100%; background: #fff; border: 1px solid #d8d6de; color: var(--head); border-radius: 5px; padding: 10px 12px; font: inherit; }
+  .modal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal details { margin-top: 14px; color: var(--dim); font-size: 12px; }
+  .modal details ol { padding-left: 18px; line-height: 1.6; }
+  .modal .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .modal .msg { min-height: 16px; margin-top: 10px; font-size: 12px; }
+  .modal select { width: 100%; padding: 10px 12px; border-radius: 8px; }
+  .fbbtn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #1877f2; color: #fff; border: 0; border-radius: 8px; padding: 11px 14px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .fbbtn:hover { background: #166fe5; }
+  .fbbtn svg { width: 20px; height: 20px; flex: none; }
+  .modal .fbinfo { font-size: 12px; margin-top: 8px; }
+
+  @media (max-width: 1100px) {
+    main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .span6, .warn { grid-column: span 3; } .span3 { grid-column: span 3; } .span2 { grid-column: span 3; }
+  }
+  @media (max-width: 640px) {
+    main { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 9px; }
+    .span6, .span3, .span2, .warn { grid-column: span 2; }
+    .card .val { font-size: 20px; }
+    .funnel .row { grid-template-columns: 1fr 110px; }
+    .funnel .track { grid-column: span 2; grid-row: 2; }
+    .clock { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1 id="title">Painel do funil</h1>
+    <div class="periods" id="periods">
+      <button data-p="hoje" class="on">Hoje</button><button data-p="ontem">Ontem</button><button data-p="7d">7 dias</button><button data-p="30d">30 dias</button><button data-p="tudo">Tudo</button>
+    </div>
+    <div class="live" id="livebadge"><span class="dot"></span>AO VIVO</div>
+    <div class="spacer"></div>
+    <span class="clock" id="clock"></span>
+    <button class="btn" id="sound" title="Notificações de venda">🔔 Notificações</button>
+    <button class="btn" id="logout">Sair</button>
+  </div>
+</header>
+
+<main>
+  <div class="warn" id="warn"></div>
+
+  <section class="gwrap" id="gwrap"></section>
+
+  <section class="card span6">
+    <div class="section-title">
+      <h2>Facebook Ads — lucro por…</h2>
+      <div class="tabs" id="adtabs"><button data-l="campaign" class="on">Campanha</button><button data-l="adset">Conjunto</button><button data-l="ad">Anúncio</button></div>
+      <div class="spacer"></div>
+      <button class="btn" id="btn-sync">↻ Atualizar agora</button>
+      <button class="btn primary" id="btn-meta">Conectar Facebook Ads</button>
+    </div>
+    <div class="d" id="meta-status" style="margin-bottom:10px;font-size:12px"></div>
+    <div class="scroll"><table id="adtable"></table></div>
+  </section>
+
+  <section class="card span3">
+    <div class="section-title"><h2>Funil de conversão</h2></div>
+    <div class="funnel" id="funnel"></div>
+  </section>
+
+  <section class="card span3">
+    <div class="section-title"><h2>Visitantes e vendas</h2><div class="spacer"></div>
+      <div class="legend"><span><i style="background:#005ae3"></i>visitantes</span><span><i style="background:#2c9231"></i>vendas pagas</span></div></div>
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section class="card span6">
+    <div class="section-title"><h2>Origem dos anúncios</h2><div class="spacer"></div>
+      <label class="d" for="group">agrupar por</label>
+      <select id="group"><option value="source">Fonte</option><option value="campaign">Campanha</option><option value="adset">Conjunto</option><option value="ad">Anúncio</option><option value="medium">Posicionamento</option></select>
+    </div>
+    <div class="scroll"><table id="origins"></table></div>
+  </section>
+
+  <section class="card span2"><div class="section-title"><h2>Dispositivos</h2></div><div class="list" id="l-devices"></div></section>
+  <section class="card span2"><div class="section-title"><h2>Veio de qual app</h2></div><div class="list" id="l-apps"></div></section>
+  <section class="card span2"><div class="section-title"><h2>Oferta clicada (checkout)</h2></div><div class="list" id="l-plans"></div></section>
+  <section class="card span2"><div class="section-title"><h2>Estados</h2></div><div class="list" id="l-states"></div></section>
+  <section class="card span2"><div class="section-title"><h2>Cidades</h2></div><div class="list" id="l-cities"></div></section>
+  <section class="card span2"><div class="section-title"><h2>Upsells pagos</h2></div><div class="list" id="l-upsells"></div></section>
+
+  <section class="card span3"><div class="section-title"><h2>Vendas pagas recentes</h2></div><div class="feed" id="recent-paid"></div></section>
+  <section class="card span3"><div class="section-title"><h2>Pedidos recentes no gateway</h2></div><div class="feed" id="recent-orders"></div></section>
+
+  <section class="card span3">
+    <div class="section-title"><h2>Mapa de cliques</h2><div class="spacer"></div><select id="heatpage"></select></div>
+    <div class="d" id="heatinfo" style="font-size:12px;margin-bottom:10px"></div>
+    <div class="heatwrap"><div class="heatbox" id="heatbox"><iframe id="heatframe" sandbox="allow-same-origin" title="Página do funil" tabindex="-1"></iframe><canvas id="heatcanvas"></canvas></div></div>
+  </section>
+
+  <section class="card span3">
+    <div class="section-title"><h2>Link para colocar nos anúncios</h2></div>
+    <p class="d" style="font-size:12px;line-height:1.6;margin-top:0">Cole em <b>Parâmetros de URL</b> no anúncio. O formato <b>nome|id</b> é o que liga a venda ao anúncio certo, mesmo que ele seja renomeado depois. No painel aparece só o nome.</p>
+    <div class="copybox"><code id="adsparams"></code><button class="btn" id="copy">Copiar</button></div>
+    <p class="d" style="font-size:12px;line-height:1.6">Webhook da FreePay (já vai automático em cada PIX): <code>/api/webhook-anubispay</code></p>
+  </section>
+
+  <!-- ───────── Recuperação de Pix Pendentes ───────── -->
+  <section class="card span6" id="sec-recuperar">
+    <div class="section-title">
+      <h2>🔁 Recuperar Pix Pendentes</h2>
+      <div class="spacer"></div>
+      <select id="rec-days" style="margin-right:8px">
+        <option value="7">Últimos 7 dias</option>
+        <option value="30" selected>Últimos 30 dias</option>
+        <option value="60">Últimos 60 dias</option>
+      </select>
+      <button class="btn primary" id="rec-load">Carregar pendentes</button>
+      <button class="btn" id="rec-enrich" style="display:none">Enriquecer com telefone (30)</button>
+      <button class="btn" id="rec-csv" style="display:none">⬇ Baixar CSV</button>
+    </div>
+    <p class="d" style="font-size:12px;margin-bottom:12px">Usuários que geraram um PIX mas não pagaram. Clique em "Gerar link" para criar um link de recuperação e enviar pelo WhatsApp.</p>
+    <div id="rec-status" class="d" style="font-size:12px;min-height:16px"></div>
+    <div class="scroll" id="rec-wrap" style="display:none">
+      <table id="rec-table">
+        <thead><tr>
+          <th style="text-align:left">Nome</th>
+          <th>Valor</th>
+          <th>Produto</th>
+          <th>Origem</th>
+          <th>Data</th>
+          <th>Telefone</th>
+          <th style="text-align:left">Link de recuperação</th>
+        </tr></thead>
+        <tbody id="rec-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+
+<div class="modal-bg" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <h2 id="mtitle">Facebook Ads (somente leitura)</h2>
+    <a class="fbbtn" id="m-fblogin" href="/api/dash/meta/oauth/start">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+      <span id="m-fblabel">Entrar com Facebook</span>
+    </a>
+    <div class="fbinfo d" id="m-fbinfo"></div>
+    <div id="m-accwrap" style="display:none">
+      <label for="m-accsel">Conta de anúncios</label>
+      <select id="m-accsel"></select>
+    </div>
+    <div class="row2">
+      <div><label for="m-tax">Imposto %</label><input id="m-tax" type="number" min="0" max="60" step="0.01"></div>
+      <div><label for="m-fixed">Custos fixos mensais (R$)</label><input id="m-fixed" type="number" min="0" step="0.01"></div>
+    </div>
+    <label for="m-metatax">Imposto Meta Ads % (sobre o gasto)</label>
+    <input id="m-metatax" type="number" min="0" max="30" step="0.01" placeholder="ex.: 12,15">
+    <details id="m-manual">
+      <summary>Conectar com token (manual)</summary>
+      <label for="m-token">Token de acesso</label>
+      <input id="m-token" type="password" autocomplete="off" placeholder="cole o token aqui">
+      <div class="d" id="m-tokeninfo" style="font-size:11px;margin-top:4px"></div>
+      <label for="m-acc">ID da conta de anúncios</label>
+      <input id="m-acc" placeholder="act_123456789 ou 123456789">
+      <ol>
+        <li>No Gerenciador de Negócios, abra <b>Configurações do negócio → Usuários → Usuários do sistema</b>.</li>
+        <li>Crie (ou escolha) um usuário do sistema e, em <b>Atribuir ativos</b>, dê acesso à conta de anúncios.</li>
+        <li>Clique em <b>Gerar novo token</b>, escolha o app e marque a permissão <b>ads_read</b>.</li>
+        <li>Copie o token e cole aqui. Depois de salvo, ele nunca mais aparece na tela.</li>
+      </ol>
+    </details>
+    <div class="msg" id="m-msg"></div>
+    <div class="actions">
+      <button class="btn danger" id="m-disc">Desconectar</button>
+      <div class="spacer"></div>
+      <button class="btn" id="m-cancel">Cancelar</button>
+      <button class="btn primary" id="m-save">Salvar e testar</button>
+    </div>
+  </div>
+</div>
+
+<script src="/painel/grid.js"></script>
+<script src="/painel/notify.js"></script>
+<script>
+(function () {
+  'use strict';
+  var state = { period: 'hoje', group: 'source', page: 'index', level: 'campaign', data: null, since: Date.now(), lastChange: null, loading: false };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  function money(v) { return BRL.format(Number(v) || 0); }
+  function int(v) { return (Number(v) || 0).toLocaleString('pt-BR'); }
+  function pct(a, b, d) { return b ? (a / b * 100).toFixed(d == null ? 1 : d).replace('.', ',') + '%' : '–'; }
+  function label(v) { var s = String(v || ''); var i = s.lastIndexOf('|'); return i === -1 ? s : s.slice(0, i); }
+  function hhmm(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    var t = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+    var today = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    var day = d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+    return d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) === today ? t : day + ' ' + t;
+  }
+  function ago(ms) {
+    if (!ms) return 'nunca';
+    var m = Math.round((Date.now() - ms) / 60000);
+    return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : 'há ' + Math.round(m / 60) + ' h';
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.credentials = 'same-origin';
+    if (opts.body) { opts.method = opts.method || 'POST'; opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(opts.body); }
+    return fetch('/api/dash/' + path, opts).then(function (r) {
+      if (r.status === 401) { location.replace('/painel/login.html'); throw new Error('login'); }
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; });
+    });
+  }
+
+  /* ───── render ───── */
+  function setText(id, v) { $(id).textContent = v; }
+
+  function render(d) {
+    state.data = d;
+    setText('title', d.name || 'Painel do funil');
+    DashGrid.render(d);
+
+    var warn = $('warn');
+    if (d.meta && d.meta.lastError) { warn.textContent = '⚠ Facebook Ads: ' + d.meta.lastError; warn.className = 'warn show'; }
+    else if (d.meta && d.meta.connected && d.meta.tokenExpiresAt && d.meta.tokenExpiresAt - Date.now() < 7 * 86400000) { warn.textContent = '⚠ O acesso ao Facebook Ads vence em ' + fmtDate(d.meta.tokenExpiresAt) + '. Abra “Configurar” e clique em “Entrar de novo com Facebook”.'; warn.className = 'warn show'; }
+    else if (d.meta && d.meta.connected && d.meta.currency && d.meta.currency !== 'BRL') { warn.textContent = '⚠ A conta de anúncios está em ' + d.meta.currency + ', não em Real: gasto, lucro e ROAS ficam misturando moedas.'; warn.className = 'warn show'; }
+    else warn.className = 'warn';
+
+    renderAds(d);
+    renderFunnel(d);
+    drawChart();
+    renderOrigins(d);
+    renderList('l-devices', d.devices);
+    renderList('l-apps', d.apps);
+    renderList('l-states', d.states);
+    renderList('l-cities', d.cities);
+    renderList('l-plans', (d.plans || []).map(function (x) { return { k: (d.offerLabels || {})[x.k] || x.k, n: x.n }; }));
+    renderList('l-upsells', (d.upsellList || []).map(function (x) { return { k: (d.offerLabels || {})[x.k] || x.k, n: x.n, extra: money(x.sum) }; }));
+    renderPaid(d);
+    renderOrders(d);
+    renderHeatSelect(d);
+    drawHeat();
+    setText('adsparams', d.adsUrlParams || '');
+  }
+
+  function renderAds(d) {
+    var on = !!(d.meta && d.meta.connected);
+    $('btn-meta').textContent = on ? '⚙ Configurar' : 'Conectar Facebook Ads';
+    $('btn-sync').style.display = on ? '' : 'none';
+    $('adtabs').style.display = on ? '' : 'none';
+    if (!on) {
+      $('meta-status').textContent = 'Conecte a conta de anúncios para ver gasto, lucro, ROAS e CPA por campanha, conjunto e anúncio. Imposto e custos fixos também ficam em “Conectar”.';
+      $('adtable').innerHTML = '';
+      return;
+    }
+    var m = d.meta, a = d.ads;
+    $('meta-status').innerHTML = esc(m.accountName || 'Conta') + ' · ' + esc(m.accountId) + ' · atualizado ' + esc(ago(m.lastSync))
+      + (m.fx ? ' · gasto em ' + esc(m.fx.currency) + ' convertido para reais pela cotação de cada dia (hoje R$ ' + esc(String(m.fx.rate.toFixed(4)).replace('.', ',')) + ')' : '')
+      + (m.lastError ? ' · <span class="r">' + esc(m.lastError) + '</span>' : '');
+
+    var rows = (a.tables && a.tables[state.level]) || [];
+    var head = '<thead><tr><th>Nome</th><th>Gasto</th><th>Impr.</th><th>Cliques</th><th>CPC</th><th>CTR</th><th>Vendas</th><th>Faturamento</th><th>Lucro</th><th>CPA</th><th>ROAS</th></tr></thead>';
+    var T = { spend: 0, impressions: 0, clicks: 0, sales: 0, bumps: 0, revenue: 0, profit: 0 };
+    var body = rows.map(function (r) {
+      ['spend', 'impressions', 'clicks', 'sales', 'bumps', 'revenue', 'profit'].forEach(function (k) { T[k] += r[k]; });
+      var tag = r.kind === 'nospend' ? '<span class="tag">venda com UTM, sem gasto no período</span>' : '';
+      return '<tr><td>' + esc(r.name) + tag + (r.parent ? '<small>' + esc(r.parent) + '</small>' : '') + '</td>'
+        + '<td>' + money(r.spend) + '</td><td>' + int(r.impressions) + '</td><td>' + int(r.clicks) + '</td>'
+        + '<td>' + (r.clicks ? money(r.spend / r.clicks) : '–') + '</td><td>' + pct(r.clicks, r.impressions, 2) + '</td>'
+        + '<td>' + int(r.sales) + (r.bumps ? ' <span class="d">+' + int(r.bumps) + ' up</span>' : '') + '</td>'
+        + '<td>' + money(r.revenue) + '</td><td class="' + (r.profit >= 0 ? 'g' : 'r') + '">' + money(r.profit) + '</td>'
+        + '<td>' + (r.sales && r.spend ? money(r.spend / r.sales) : '–') + '</td><td>' + (r.spend ? (r.revenue / r.spend).toFixed(2).replace('.', ',') : '–') + '</td></tr>';
+    }).join('');
+    if (!rows.length) body = '<tr><td colspan="11" class="d">Sem gasto nem vendas no período.</td></tr>';
+    var foot = '<tfoot><tr><td>Total (sem custos fixos)</td><td>' + money(T.spend) + '</td><td>' + int(T.impressions) + '</td><td>' + int(T.clicks) + '</td>'
+      + '<td>' + (T.clicks ? money(T.spend / T.clicks) : '–') + '</td><td>' + pct(T.clicks, T.impressions, 2) + '</td>'
+      + '<td>' + int(T.sales) + (T.bumps ? ' <span class="d">+' + int(T.bumps) + ' up</span>' : '') + '</td><td>' + money(T.revenue) + '</td>'
+      + '<td class="' + (T.profit >= 0 ? 'g' : 'r') + '">' + money(T.profit) + '</td><td>' + (T.sales && T.spend ? money(T.spend / T.sales) : '–') + '</td>'
+      + '<td>' + (T.spend ? (T.revenue / T.spend).toFixed(2).replace('.', ',') : '–') + '</td></tr></tfoot>';
+    $('adtable').innerHTML = head + '<tbody>' + body + '</tbody>' + foot;
+  }
+
+  function renderFunnel(d) {
+    var steps = [{ name: 'Visitantes', n: d.visitors }];
+    (d.funnel || []).forEach(function (f) { steps.push({ name: (d.stepLabels || {})[f.page] || f.page, n: f.n }); });
+    steps.push({ name: 'Checkout iniciado', n: d.checkouts });
+    steps.push({ name: 'Pedido gerado (Pix)', n: d.orders });
+    steps.push({ name: 'Venda paga', n: d.sales, paid: true });
+    var first = steps[0].n || 0;
+    var max = Math.max.apply(null, steps.map(function (s) { return s.n || 0; })) || 1;
+    $('funnel').innerHTML = steps.map(function (s, i) {
+      var prev = i ? steps[i - 1].n : null;
+      return '<div class="row"><div class="name" title="' + esc(s.name) + '">' + esc(s.name) + '</div>'
+        + '<div class="track"><div class="fill' + (s.paid ? ' paid' : '') + '" style="width:' + ((s.n || 0) / max * 100).toFixed(1) + '%"></div></div>'
+        + '<div class="nums"><b>' + int(s.n) + '</b> <span class="d">' + (i ? pct(s.n, prev, 0) + ' · ' + pct(s.n, first, 1) : '100%') + '</span></div></div>';
+    }).join('');
+  }
+
+  function renderList(id, items) {
+    items = items || [];
+    var total = items.reduce(function (a, x) { return a + (Number(x.n) || 0); }, 0);
+    $(id).innerHTML = items.length ? items.map(function (x) {
+      var w = total ? x.n / total * 100 : 0;
+      return '<div class="it"><div class="top"><span>' + esc(x.k) + '</span><span>' + int(x.n) + (x.extra ? ' · ' + esc(x.extra) : '') + ' <span class="d">' + w.toFixed(0) + '%</span></span></div>'
+        + '<div class="mini"><div style="width:' + w.toFixed(1) + '%"></div></div></div>';
+    }).join('') : '<div class="empty">Nada no período.</div>';
+  }
+
+  function renderOrigins(d) {
+    var rows = d.origins || [];
+    var head = '<thead><tr><th>' + esc($('group').selectedOptions[0].textContent) + '</th><th>Visitantes</th><th>Checkouts</th><th>Pedidos</th><th>Vendas</th><th>Faturamento</th><th>Conversão</th></tr></thead>';
+    var body = rows.length ? rows.map(function (r) {
+      return '<tr><td>' + esc(label(r.g)) + '</td><td>' + int(r.visitors) + '</td><td>' + int(r.checkouts) + '</td><td>' + int(r.orders) + '</td>'
+        + '<td>' + int(r.sales) + '</td><td>' + money(r.revenue) + '</td><td>' + pct(r.sales, r.visitors, 2) + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="d">Nenhum visitante no período.</td></tr>';
+    $('origins').innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function offerName(d, k, fallback) { return (d.offerLabels || {})[k] || fallback || k || '?'; }
+
+  function renderPaid(d) {
+    var list = d.recentPaid || [];
+    $('recent-paid').innerHTML = list.length ? list.map(function (s) {
+      return '<div class="it"><div class="l"><div>' + esc(s.firstName || 'Cliente') + ' · ' + esc(offerName(d, s.upKey, s.product))
+        + (s.offerType !== 'main' ? '<span class="tag">upsell</span>' : '') + '</div>'
+        + '<div class="d">' + esc(s.source || 'direto') + ' · ' + esc(s.method || 'pix') + (s.city ? ' · ' + esc(s.city) + (s.state ? '/' + esc(s.state) : '') : '') + '</div></div>'
+        + '<div class="rr"><div class="g">' + money(s.amount) + '</div><div class="d">' + esc(hhmm(s.at)) + '</div></div></div>';
+    }).join('') : '<div class="empty">Nenhuma venda paga no período.</div>';
+  }
+
+  var ST = { paid: 'pago', pending: 'aguardando', refused: 'recusado', refunded: 'reembolsado', chargeback: 'chargeback' };
+  function renderOrders(d) {
+    var list = d.recentOrders || [];
+    $('recent-orders').innerHTML = list.length ? list.map(function (o) {
+      return '<div class="it"><div class="l"><div>' + esc(offerName(d, o.upKey, o.product)) + '</div>'
+        + '<div class="d">' + esc(o.method || 'pix') + ' · ' + esc(o.source || 'direto') + ' · ' + esc(hhmm(o.at)) + '</div></div>'
+        + '<div class="rr"><div>' + money(o.amount) + '</div><div class="st-' + esc(o.status) + '">' + esc(ST[o.status] || o.status) + '</div></div></div>';
+    }).join('') : '<div class="empty">Nenhum pedido no período.</div>';
+  }
+
+  /* ───── gráfico ───── */
+  function brtKey(ms, hourly) {
+    var iso = new Date(ms - 3 * 3600000).toISOString();
+    return hourly ? iso.slice(0, 13) + ':00' : iso.slice(0, 10) + 'T00:00';
+  }
+  function drawChart() {
+    var d = state.data; if (!d) return;
+    var cv = $('chart'), dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    var map = {}; (d.series || []).forEach(function (p) { map[p.t] = p; });
+    var step = d.hourly ? 3600000 : 86400000;
+    var start = d.from;
+    if (d.period === 'tudo') {
+      var first = (d.series || [])[0];
+      start = first ? new Date(first.t + ':00-03:00').getTime() : Date.now() - 6 * 86400000;
+    }
+    var pts = [];
+    for (var t = start; t < d.to && pts.length < 400; t += step) {
+      var k = brtKey(t, d.hourly), p = map[k] || {};
+      pts.push({ k: k, v: p.v || 0, s: p.s || 0 });
+    }
+    if (!pts.length) return;
+    var padL = 34, padR = 30, padT = 10, padB = 24;
+    var cw = W - padL - padR, ch = H - padT - padB;
+    var maxV = Math.max(1, Math.max.apply(null, pts.map(function (p) { return p.v; })));
+    var maxS = Math.max(1, Math.max.apply(null, pts.map(function (p) { return p.s; })));
+    ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = '#b9b9c3'; ctx.strokeStyle = '#ebe9f1'; ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var y = padT + ch - ch * g / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.fillText(Math.round(maxV * g / 4), padL - 6, y + 3);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#2c9231'; ctx.fillText(Math.round(maxS * g / 4 * 10) / 10, W - padR + 5, y + 3); ctx.fillStyle = '#b9b9c3';
+    }
+    var bw = cw / pts.length;
+    ctx.fillStyle = '#005ae3';
+    pts.forEach(function (p, i) { var h = p.v / maxV * ch; ctx.fillRect(padL + i * bw + bw * .15, padT + ch - h, Math.max(1, bw * .7), h); });
+    ctx.strokeStyle = '#2c9231'; ctx.lineWidth = 2; ctx.beginPath();
+    pts.forEach(function (p, i) { var x = padL + i * bw + bw / 2, y = padT + ch - p.s / maxS * ch; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.stroke();
+    ctx.fillStyle = '#2c9231';
+    pts.forEach(function (p, i) { if (p.s) { ctx.beginPath(); ctx.arc(padL + i * bw + bw / 2, padT + ch - p.s / maxS * ch, 3, 0, 7); ctx.fill(); } });
+    ctx.fillStyle = '#b9b9c3'; ctx.textAlign = 'center';
+    var every = Math.max(1, Math.ceil(pts.length / Math.max(1, Math.floor(cw / 46))));
+    pts.forEach(function (p, i) {
+      if (i % every) return;
+      var lab = d.hourly ? Number(p.k.slice(11, 13)) + 'h' : p.k.slice(8, 10) + '/' + p.k.slice(5, 7);
+      ctx.fillText(lab, padL + i * bw + bw / 2, H - 7);
+    });
+  }
+
+  /* ───── mapa de cliques ───── */
+  var heatLoadedFor = null;
+  function renderHeatSelect(d) {
+    var sel = $('heatpage');
+    if (sel.options.length) return;
+    (d.heatPages || []).forEach(function (p) {
+      var o = document.createElement('option');
+      o.value = p[0]; o.textContent = ((d.stepLabels || {})[p[0]] || (d.offerLabels || {})[p[0]] || p[0]) + '  (' + p[1] + ')';
+      sel.appendChild(o);
+    });
+    sel.value = state.page;
+  }
+  function heatPath() {
+    var d = state.data; if (!d) return '';
+    var hit = (d.heatPages || []).filter(function (p) { return p[0] === state.page; })[0];
+    return hit ? hit[1] : '';
+  }
+  function drawHeat() {
+    var d = state.data; if (!d) return;
+    var frame = $('heatframe'), path = heatPath();
+    var pts = d.heat || [];
+    $('heatinfo').textContent = int(pts.length) + ' cliques no período (últimos 3.000 desta página). A página aparece sem scripts, então partes montadas por JavaScript podem não aparecer.';
+    if (heatLoadedFor !== path) {
+      heatLoadedFor = path;
+      frame.onload = function () { sizeHeat(); paintHeat(); };
+      frame.src = path + '?preview=1';
+      return;
+    }
+    paintHeat();
+  }
+  function sizeHeat() {
+    var frame = $('heatframe'), h = 2000;
+    try { var doc = frame.contentDocument; h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0) || 2000; } catch (e) {}
+    h = Math.min(h, 20000);
+    frame.style.height = h + 'px';
+    var cv = $('heatcanvas'); cv.style.width = '375px'; cv.style.height = h + 'px'; cv.width = 375; cv.height = h;
+  }
+  function paintHeat() {
+    var cv = $('heatcanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    if (!H) return;
+    ctx.globalCompositeOperation = 'lighter';
+    (state.data.heat || []).forEach(function (p) {
+      var x = p[0] / p[2] * W, y = p[1] / p[3] * H;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, 22);
+      g.addColorStop(0, 'rgba(255,40,60,0.38)'); g.addColorStop(1, 'rgba(255,40,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 22, y - 22, 44, 44);
+    });
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ───── dados e tempo real ───── */
+  function load() {
+    if (state.loading) return;
+    state.loading = true;
+    var q = 'stats?period=' + encodeURIComponent(state.period) + '&group=' + encodeURIComponent(state.group) + '&page=' + encodeURIComponent(state.page);
+    api(q).then(function (d) {
+      render(d); setLive(true); document.body.classList.add('ready');
+    }).catch(function (e) {
+      if (e.message !== 'login') { setLive(false); document.body.classList.add('ready'); $('warn').textContent = '⚠ ' + e.message; $('warn').className = 'warn show'; }
+    }).then(function () { state.loading = false; });
+  }
+  function setLive(ok) { $('livebadge').className = 'live' + (ok ? '' : ' off'); }
+
+  function pulse() {
+    api('pulse?since=' + state.since + SaleNotify.query()).then(function (p) {
+      setLive(true);
+      DashGrid.setLive(p.live);
+      var changed = p.lastChange && p.lastChange !== state.lastChange;
+      if (state.lastChange === null) changed = false;
+      state.lastChange = p.lastChange;
+      if (p.sales && p.sales.length) {
+        state.since = Math.max(state.since, SaleNotify.cursorAfter(p.sales[p.sales.length - 1].at));
+        changed = true;
+      }
+      SaleNotify.push(p.sales, 'approved');
+      SaleNotify.push(p.pending, 'pending');
+      if (changed) load();
+    }).catch(function (e) { if (e.message !== 'login') setLive(false); });
+  }
+
+  /* ───── eventos da tela ───── */
+  $('periods').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.period = b.dataset.p;
+    document.querySelectorAll('#periods button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    load();
+  };
+  $('group').onchange = function () { state.group = this.value; load(); };
+  $('heatpage').onchange = function () { state.page = this.value; load(); };
+  $('adtabs').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.level = b.dataset.l;
+    document.querySelectorAll('#adtabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    if (state.data) renderAds(state.data);
+  };
+  $('logout').onclick = function () { api('logout', { body: {} }).then(function () { location.replace('/painel/login.html'); }); };
+  $('copy').onclick = function () {
+    var b = this;
+    navigator.clipboard.writeText($('adsparams').textContent).then(function () { b.textContent = 'Copiado!'; setTimeout(function () { b.textContent = 'Copiar'; }, 1500); });
+  };
+  $('btn-sync').onclick = function () {
+    var b = this; b.disabled = true;
+    api('meta/sync', { body: {} }).then(load).catch(function (e) { alert(e.message); }).then(function () { setTimeout(function () { b.disabled = false; }, 60000); });
+  };
+
+  function fmtDate(ms) { return new Date(ms).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }); }
+
+  function loadAccounts(currentId) {
+    var sel = $('m-accsel');
+    sel.innerHTML = '<option value="">Carregando contas…</option>';
+    $('m-accwrap').style.display = '';
+    return api('meta/accounts').then(function (r) {
+      var list = r.accounts || [];
+      if (!list.length) { sel.innerHTML = '<option value="">Nenhuma conta de anúncios neste perfil</option>'; return; }
+      sel.innerHTML = (currentId ? '' : '<option value="">Escolha a conta…</option>') + list.map(function (a) {
+        return '<option value="' + esc(a.id) + '"' + (a.id === currentId ? ' selected' : '') + '>'
+          + esc(a.name || a.id) + ' · ' + esc(a.id.replace(/^act_/, '')) + (a.currency ? ' · ' + esc(a.currency) : '') + (a.active ? '' : ' (inativa)') + '</option>';
+      }).join('');
+      $('m-acc').value = sel.value || currentId || '';
+    }).catch(function (e) { sel.innerHTML = '<option value="">Erro: ' + esc(e.message) + '</option>'; });
+  }
+
+  function openModal(notice, kind) {
+    var msg = $('m-msg');
+    msg.className = 'msg ' + (kind || 'd'); msg.textContent = notice || ''; $('m-token').value = '';
+    api('meta').then(function (m) {
+      $('m-acc').value = m.accountId || '';
+      $('m-tax').value = m.taxPct || 0;
+      $('m-fixed').value = m.fixedMonthly || 0;
+      $('m-metatax').value = m.metaTaxPct || 0;
+      $('m-tokeninfo').textContent = m.connected && m.via === 'token' ? 'Token salvo (oculto). Deixe vazio para manter o atual.' : '';
+      $('m-disc').style.display = m.hasToken ? '' : 'none';
+      var fb = m.via === 'facebook' && m.hasToken;
+      $('m-fblabel').textContent = fb ? 'Entrar de novo com Facebook' : 'Entrar com Facebook';
+      var info = '';
+      if (fb) {
+        info = 'Conectado' + (m.fbUser ? ' como ' + m.fbUser : '');
+        if (m.tokenExpiresAt) info += ' · acesso vale até ' + fmtDate(m.tokenExpiresAt);
+      } else if (!m.appReady) {
+        info = 'Para usar o botão, salve FB_APP_ID e FB_APP_SECRET na Vercel. Enquanto isso, use o token manual abaixo.';
+      }
+      $('m-fbinfo').textContent = info;
+      $('m-manual').open = !fb && !m.appReady;
+      if (fb) loadAccounts(m.accountId); else $('m-accwrap').style.display = 'none';
+      $('modal').classList.add('show');
+    });
+  }
+  $('m-accsel').onchange = function () { $('m-acc').value = this.value; };
+  function closeModal() { $('modal').classList.remove('show'); }
+  $('btn-meta').onclick = function () { openModal(); };
+  $('m-cancel').onclick = closeModal;
+  $('modal').onclick = function (e) { if (e.target === this) closeModal(); };
+  $('m-save').onclick = function () {
+    var b = this, msg = $('m-msg');
+    if ($('m-accwrap').style.display !== 'none' && !$('m-acc').value) { msg.className = 'msg r'; msg.textContent = 'Escolha a conta de anúncios.'; return; }
+    b.disabled = true; msg.className = 'msg d'; msg.textContent = 'Salvando e testando a conta…';
+    api('meta', { body: { token: $('m-token').value.trim(), accountId: $('m-acc').value.trim(), taxPct: Number($('m-tax').value) || 0, fixedMonthly: Number($('m-fixed').value) || 0, metaTaxPct: Number($('m-metatax').value) || 0 } })
+      .then(function (r) {
+        if (r.sync && r.sync.ok === false) { msg.className = 'msg y'; msg.textContent = 'Salvo, mas a sincronização falhou: ' + r.sync.error; }
+        else { closeModal(); }
+        load();
+      })
+      .catch(function (e) { msg.className = 'msg r'; msg.textContent = e.message; })
+      .then(function () { b.disabled = false; });
+  };
+  $('m-disc').onclick = function () {
+    if (!confirm('Desconectar o Facebook Ads e apagar o gasto guardado?')) return;
+    api('meta/disconnect', { body: {} }).then(function () { closeModal(); load(); });
+  };
+
+  function tickClock() { setText('clock', new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' })); }
+  setInterval(tickClock, 1000); tickClock();
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawChart, 120); });
+
+  var FB_MSG = {
+    ok: null,
+    choose: ['Escolha a conta de anúncios e clique em Salvar.', 'y'],
+    noaccounts: ['Esse perfil não tem nenhuma conta de anúncios. Entre com o perfil que administra os anúncios.', 'r'],
+    cancel: ['Login com o Facebook cancelado.', 'y'],
+    state: ['A conexão expirou. Clique em “Entrar com Facebook” de novo.', 'r'],
+    exchange: ['O Facebook recusou a conexão. Confira o App ID, o App Secret e o endereço de retorno no app da Meta.', 'r'],
+    noapp: ['Falta configurar FB_APP_ID e FB_APP_SECRET na Vercel para usar o botão.', 'r'],
+  };
+  var fbParam = new URLSearchParams(location.search).get('fb');
+  if (fbParam) history.replaceState(null, '', location.pathname);
+
+  DashGrid.init({ mount: 'gwrap', api: api });
+  SaleNotify.init({ button: 'sound', dashName: function () { return (state.data && state.data.name) || 'Painel do funil'; } });
+
+  api('me').then(function () {
+    if (fbParam && FB_MSG[fbParam]) openModal(FB_MSG[fbParam][0], FB_MSG[fbParam][1]);
+    load();
+    setInterval(pulse, 5000);
+    setInterval(load, 15000);
+  }).catch(function () {});
+
+  /* ───────── Recuperação de Pix Pendentes ───────── */
+  (function () {
+    var _orders = [];
+
+    function getOrigin() {
+      return location.protocol + '//' + location.host;
+    }
+
+    function recLink(txnId) {
+      return getOrigin() + '/recuperar?id=' + encodeURIComponent(txnId);
+    }
+
+    function waLink(txnId, nome, valor) {
+      var link = recLink(txnId);
+      var msg = 'Olá ' + (nome || '') + '! 👋\n\nSeu pagamento Pix de *R$ ' + Number(valor).toFixed(2).replace('.', ',') + '* ainda está pendente.\n\n✅ Clique aqui para concluir agora e liberar seu acesso:\n' + link + '\n\nQualquer dúvida, estamos aqui! 🙏';
+      return 'https://wa.me/?text=' + encodeURIComponent(msg);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '–';
+      return new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: '2-digit' });
+    }
+
+    function renderTable(orders) {
+      var tbody = $('rec-tbody');
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="d" style="text-align:center;padding:16px">Nenhum pedido pendente encontrado.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map(function (o) {
+        var link = recLink(o.id);
+        var nome = esc(o.customer_name || o.first_name || '–');
+        var tel  = esc(o.customer_phone || '');
+        var wa   = waLink(o.id, o.customer_name || o.first_name || '', o.amount);
+        return '<tr>'
+          + '<td>' + nome + '</td>'
+          + '<td style="color:var(--gold);font-weight:600">' + money(o.amount) + '</td>'
+          + '<td>' + esc((o.product || '').replace('Recarga Virtual', 'Principal')) + '</td>'
+          + '<td>' + esc(o.source || '–') + '</td>'
+          + '<td>' + formatDate(o.ts) + '</td>'
+          + '<td>' + (tel ? '<a href="https://wa.me/55' + tel + '" target="_blank" style="color:var(--green)">' + tel + '</a>' : '–') + '</td>'
+          + '<td><div style="display:flex;gap:6px;flex-wrap:wrap">'
+          +   '<button class="btn" onclick="navigator.clipboard.writeText(\'' + link.replace(/'/g, "\\'") + '\').then(function(){this.textContent=\'✓\';setTimeout(function(){this.textContent=\'Link\';}.bind(this),1500);}.bind(this))" style="padding:3px 8px;font-size:11px">Link</button>'
+          +   '<a class="btn" href="' + esc(wa) + '" target="_blank" style="padding:3px 8px;font-size:11px;text-decoration:none;background:#25d366;color:#fff;border-color:#25d366">WhatsApp</a>'
+          + '</div></td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    function downloadCsv(orders) {
+      var rows = [['id', 'nome', 'telefone', 'email', 'valor', 'produto', 'origem', 'data', 'link_recuperacao']];
+      orders.forEach(function (o) {
+        rows.push([
+          o.id,
+          o.customer_name || o.first_name || '',
+          o.customer_phone || '',
+          o.customer_email || '',
+          o.amount,
+          o.product || '',
+          o.source || '',
+          o.ts || '',
+          recLink(o.id),
+        ]);
+      });
+      var csv = rows.map(function (r) {
+        return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\n');
+      var a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('﻿' + csv);
+      a.download = 'pendentes_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+    }
+
+    $('rec-load').onclick = function () {
+      var days = $('rec-days').value;
+      var btn = this;
+      btn.disabled = true;
+      $('rec-status').textContent = 'Carregando…';
+      $('rec-wrap').style.display = 'none';
+      $('rec-enrich').style.display = 'none';
+      $('rec-csv').style.display = 'none';
+      fetch('/api/pendentes?days=' + days + '&limit=100')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          _orders = d.orders || [];
+          $('rec-status').textContent = _orders.length + ' pedidos pendentes nos últimos ' + days + ' dias · R$ ' + _orders.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0).toFixed(2).replace('.', ',') + ' potencial';
+          $('rec-wrap').style.display = '';
+          $('rec-enrich').style.display = '';
+          $('rec-csv').style.display = '';
+          renderTable(_orders);
+        })
+        .catch(function (e) { $('rec-status').textContent = 'Erro: ' + e.message; })
+        .then(function () { btn.disabled = false; });
+    };
+
+    $('rec-enrich').onclick = function () {
+      var days = $('rec-days').value;
+      var btn = this;
+      btn.disabled = true;
+      $('rec-status').textContent = 'Enriquecendo com telefones (até 30)…';
+      fetch('/api/pendentes?days=' + days + '&limit=100&enrich=1')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          _orders = d.orders || [];
+          $('rec-status').textContent = _orders.length + ' pedidos · enriquecidos com dados da VoguePay (primeiros 30)';
+          renderTable(_orders);
+        })
+        .catch(function (e) { $('rec-status').textContent = 'Erro ao enriquecer: ' + e.message; })
+        .then(function () { btn.disabled = false; });
+    };
+
+    $('rec-csv').onclick = function () { downloadCsv(_orders); };
+  })();
+  /* ───────── fim Recuperação ───────── */
+
+})();
+</script>
+</body>
+</html>

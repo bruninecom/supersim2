@@ -588,6 +588,61 @@ function _pixOpenModal(upKey) {
   });
 }
 
+/* Preenche o modal com dados já buscados (usado pela página /recuperar).
+   data = { qrcode, txnId, amount, createdAt } */
+function _pixFillModal(upKey, data) {
+  var modal = document.getElementById('pix-modal');
+  if (!modal) return;
+  _pixInFlight = true;
+  _pixPurchaseFired = false;
+  _pixUtmifySent = false;
+  _pixUtmifyInFlight = false;
+  _pixCurrentUpKey = upKey;
+  modal.style.display = 'flex';
+  document.getElementById('pix-loading').style.display = 'none';
+  document.getElementById('pix-content').style.display = 'block';
+  document.getElementById('pix-paid').style.display = 'none';
+
+  var msg = PIX_MESSAGES[upKey] || PIX_MESSAGES['seguro'] || { emoji: '💳', titulo: 'Pagamento via Pix', sub: 'Pague agora e continue o processo.' };
+  document.getElementById('pix-msg-emoji').textContent = msg.emoji;
+  document.getElementById('pix-msg-titulo').textContent = msg.titulo;
+  document.getElementById('pix-msg-sub').textContent = msg.sub;
+
+  var amountFmt = 'R$ ' + Number(data.amount).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('pix-amount-display').textContent = amountFmt;
+
+  try{var _q=qrcode(0,'M');_q.addData(data.qrcode);_q.make();document.getElementById('pix-qr-img').src=_q.createDataURL(5,4);}catch(_e){document.getElementById('pix-qr-img').src='https://api.qrserver.com/v1/create-qr-code/?data='+encodeURIComponent(data.qrcode)+'&size=200x200&margin=6&bgcolor=ffffff';}
+
+  document.getElementById('pix-code').value = data.qrcode;
+
+  (function() {
+    var _c = data.qrcode;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(_c).then(function() {
+        var b = document.getElementById('pix-autocopy-banner');
+        if (b) b.style.display = 'block';
+        var bt = document.getElementById('pix-copy-big-text');
+        var bb = document.getElementById('pix-copy-big');
+        if (bt) bt.textContent = '✓ Copiado! Abra seu banco e cole';
+        if (bb) { bb.style.background = 'linear-gradient(135deg,#059669,#047857)'; bb.style.animation = 'none'; }
+        setTimeout(function() {
+          if (bt) bt.textContent = 'Copiar código Pix';
+          if (bb) { bb.style.background = 'linear-gradient(135deg,#D2760A,#A85A08)'; bb.style.animation = 'pixGlow 2.4s ease-in-out infinite'; }
+        }, 4000);
+      }).catch(function() {});
+    }
+  })();
+
+  _pixCurrentTxn = data.txnId;
+  _pixCurrentAmount = data.amount;
+  _pixCreatedAt = data.createdAt || Date.now();
+  var rf = document.getElementById('pix-reframe');
+  if (rf) rf.style.display = 'none';
+
+  _pixStartTimer();
+  _pixStartPolling(data.txnId);
+}
+
 function pixCopyCode(btn) {
   var code = document.getElementById('pix-code').value;
   function onCopied() {

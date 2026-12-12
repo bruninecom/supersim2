@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Concluir pagamento — SuperSim</title>
+  <link rel="icon" type="image/png" href="/images/favicon-supersim.png">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f0e0d;color:#f5f0eb;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px}
+    .wrap{max-width:420px;width:100%;text-align:center}
+    .logo{margin-bottom:24px}
+    .logo img{height:36px;filter:brightness(1.1)}
+    h1{font-size:22px;font-weight:800;color:#fff;margin-bottom:8px}
+    .sub{font-size:15px;color:#a89f97;margin-bottom:28px;line-height:1.5}
+    .card{background:#1c1a18;border:1px solid #2e2b28;border-radius:16px;padding:24px;margin-bottom:16px}
+    .amount{font-size:32px;font-weight:800;color:#E0850C;margin-bottom:4px}
+    .product{font-size:14px;color:#a89f97}
+    .btn{display:block;width:100%;padding:18px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;border:none;transition:.2s}
+    .btn-primary{background:linear-gradient(135deg,#E0850C,#A85A08);color:#fff;animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,133,12,.4)}50%{box-shadow:0 0 0 12px rgba(224,133,12,0)}}
+    .btn-primary:disabled{background:#3a3734;color:#6b6460;animation:none;cursor:default}
+    .error-box{background:#2d1515;border:1px solid #8b1a1a;border-radius:12px;padding:16px;color:#f87171;font-size:14px}
+    .loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:32px 0}
+    .spinner{width:36px;height:36px;border:3px solid #2e2b28;border-top-color:#E0850C;border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-text{font-size:14px;color:#a89f97}
+    .safe{font-size:12px;color:#6b6460;margin-top:20px;display:flex;align-items:center;justify-content:center;gap:6px}
+    .safe svg{flex-shrink:0}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <img src="/images/logo-supersim.png" onerror="this.style.display='none'" alt="SuperSim">
+  </div>
+
+  <div id="state-loading" class="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">Carregando seu pagamento…</div>
+  </div>
+
+  <div id="state-ready" style="display:none">
+    <h1>Seu pagamento ainda não foi concluído</h1>
+    <p class="sub">Clique abaixo para gerar um novo código PIX e finalizar agora</p>
+    <div class="card">
+      <div class="amount" id="amount-display">R$ —</div>
+      <div class="product" id="product-display">Recarga Virtual</div>
+    </div>
+    <button class="btn btn-primary" id="btn-pagar" onclick="gerarNovoPix()">
+      Gerar código PIX e pagar agora
+    </button>
+  </div>
+
+  <div id="state-error" style="display:none">
+    <div class="error-box" id="error-msg">Ocorreu um erro. Tente novamente.</div>
+    <br>
+    <a href="/" style="color:#E0850C;font-size:14px">← Voltar ao início</a>
+  </div>
+
+  <div class="safe">
+    <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M6 1L1 3v4c0 3.1 2.1 5.9 5 6.9 2.9-1 5-3.8 5-6.9V3L6 1z" fill="#6b6460"/></svg>
+    Pagamento 100% seguro via PIX
+  </div>
+</div>
+
+<script src="js/checkout-shared.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var txnId  = (params.get('id') || '').trim();
+
+  if (!txnId) {
+    showError('Link inválido. Por favor, use o link enviado pelo nosso time.');
+    return;
+  }
+
+  // Monta display de valor/produto via fetch do Supabase (ou fallback)
+  // Não temos endpoint de consulta simples — confiamos no /api/recuperar-pix
+  // para validar e criar o novo PIX.
+  document.getElementById('state-loading').style.display = 'none';
+  document.getElementById('state-ready').style.display   = 'block';
+  // Exibe valor padrão; será atualizado após geração do PIX
+  document.getElementById('amount-display').textContent  = '';
+  document.getElementById('product-display').textContent = 'Clique para ver o código PIX';
+
+  window.gerarNovoPix = function () {
+    var btn = document.getElementById('btn-pagar');
+    btn.disabled = true;
+    btn.textContent = 'Gerando PIX…';
+
+    fetch('/api/recuperar-pix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ txnId: txnId }),
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data.success || !data.qrcode) {
+        showError(data.error || 'Não foi possível gerar o PIX. Tente novamente.');
+        btn.disabled = false;
+        btn.textContent = 'Tentar novamente';
+        return;
+      }
+      // Injeta os dados globais esperados pelo checkout-shared.js
+      window._pixAmount  = data.amount;
+      window._pixTxnId   = data.txnId;
+      window._pixQrcode  = data.qrcode;
+      window._pixCreatedAt = data.createdAt;
+
+      // Preenche o modal com dados já buscados (sem chamar /api/pix de novo)
+      _pixFillModal('seguro', {
+        qrcode: data.qrcode,
+        txnId:  data.txnId,
+        amount: data.amount,
+        createdAt: data.createdAt,
+      });
+    })
+    .catch(function () {
+      showError('Erro de conexão. Verifique sua internet e tente novamente.');
+      btn.disabled = false;
+      btn.textContent = 'Tentar novamente';
+    });
+  };
+
+  function showError(msg) {
+    document.getElementById('state-loading').style.display = 'none';
+    document.getElementById('state-ready').style.display   = 'none';
+    document.getElementById('state-error').style.display   = 'block';
+    document.getElementById('error-msg').textContent = msg;
+  }
+})();
+</script>
+</body>
+</html>
