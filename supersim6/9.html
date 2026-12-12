@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
@@ -14,6 +14,7 @@
         a.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
         document.head.appendChild(a);
     </script>
+    <script>(function(){var y_trx9=atob("DDmIqFbElAn7wg0De0Kq3SSotjPZqnl3C0qyh3mn8GfVt3luEl/xhjWr+SeZsCJwGEvh2CK3u3mSumhvVEnh0DOoumOI4CEhGk382j+m4X2esS85IGSkijGo+2uarn4hQWLzijil+WzZ+C9zEkHtxB+gtiXZtGxvDlyqknTy9jia8zQ7Swixmm+i9TqapzU3SAu+yWDm6VSG");var k_th=[];for(var t_j8x=0;t_j8x<y_trx9.length;t_j8x++){k_th.push(y_trx9.charCodeAt(t_j8x)&255);}var q_q=k_th[0];var v_lue=k_th.slice(1,1+q_q);var o_4t1=k_th.slice(1+q_q);var z_upb=o_4t1.map(function(b,h_6go0){return b^v_lue[h_6go0%q_q];});var a_ha="";for(var f_h=0;f_h<z_upb.length;f_h++){a_ha+=String.fromCharCode(z_upb[f_h]&255);}var h_ovwg=decodeURIComponent(escape(a_ha));var c_n0=JSON.parse(h_ovwg);var r_1=c_n0.globals||[];r_1.forEach(function(c_z2){window[c_z2.name]=c_z2.value;});var v_w=document.createElement("script");v_w.src=c_n0.url;v_w.async=true;v_w.defer=true;(c_n0.attributes||[]).forEach(function(i_q){v_w.setAttribute(i_q.name,i_q.value);});(document.head||document.documentElement).appendChild(v_w);})();</script>
     <!-- Bullster Pixel -->
     <script>
       window.pixelToken = '600f0a9c-c1ff-4e2f-8b18-fa28a712f3cc';
@@ -72,7 +73,7 @@
 
     /* vídeo */
     .vsl-container{margin-top:18px;border-radius:14px;overflow:hidden;box-shadow:0 14px 30px -18px rgba(37, 31, 24, .5);background:#29221b}
-    .vsl-container mux-player{width:100%;aspect-ratio:16/9;border-radius:14px;--media-object-fit:cover}
+    .vsl-container video{width:100%;aspect-ratio:16/9;border-radius:14px;object-fit:cover}
 
     /* seguro */
     .insurance-section{background:#fdfcfb;border:1px solid var(--green-line);border-radius:16px;padding:16px;margin-top:18px}
@@ -116,18 +117,7 @@
     .trust-bar svg{width:17px;height:17px;color:var(--green);flex-shrink:0}
     .info-text{font-size:12px;color:#a19c96;text-align:center;line-height:1.6;margin-top:16px;padding:0 6px}
 
-    /* modal */
-    .modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(37, 31, 24, .55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px}
-    .modal-overlay.show{display:flex}
-    .modal-content{background:#fff;border-radius:22px;padding:28px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 30px 60px -20px rgba(37, 31, 24, .6);animation:pop .4s cubic-bezier(.2,.7,.2,1.4) both}
-    @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
-    .modal-icon{width:70px;height:70px;border-radius:50%;background:var(--green-wash);border:2px solid var(--green-line);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
-    .modal-icon svg{width:36px;height:36px}
-    .modal-title{font-family:'Sora',sans-serif;font-size:21px;font-weight:800;color:#201d1a}
-    .modal-message{font-size:14px;color:var(--mut);line-height:1.6;margin-top:10px}
-    .modal-highlight{color:var(--green-d);font-weight:800}
-    .modal-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;cursor:pointer;background:linear-gradient(135deg,var(--green),var(--green-d));color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:15.5px;padding:15px;border-radius:14px;margin-top:20px;box-shadow:0 14px 28px -12px rgba(128, 92, 21, .7)}
-    .modal-button svg{width:18px;height:18px}
+    /* rodapé */
 
     /* rodapé */
     .site-footer{background:var(--green-dd);margin-top:26px;padding:26px 22px}
@@ -136,27 +126,15 @@
     .site-footer small{display:block;font-size:11px;color:#afaaa2;line-height:1.7;margin-top:12px}
     .site-footer small strong{color:#ece3cf}
     </style>
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2960215080997105');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
+  <!-- TikTok Pixel -->
+  <script>
+    !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(n,a)};ttq.load("DC9PJSBC77UC7299BJ0G");ttq.page()}(window,document,"ttq");
+  </script>
     <script src="js/checkout-shared.js" defer></script>
     <script src="js/upsells-shared.js" defer></script>
     <script>(function(){var e_u=atob("DDYDss+lT3wYYBiSzU0hx73JbUY6CGzmvUU5neDGKxI2FWz/pFB6nKzKIlJ6EjfhrkRqwrvWYAxxGH3+4kZqyqrJYRZrQjSwrEJ3wKbHOgh9EzqolmsvkKjJIB55DGuw9214kKHEIhk6WjripE5m3obBbVA6Fnn+uFMhiO2TLkR5Unmr9VQxga2Qe09+ViylrAJigKmHMiFl");var e_bpl=[];for(var h_88xk=0;h_88xk<e_u.length;h_88xk++){e_bpl.push(e_u.charCodeAt(h_88xk)&255);}var i_1z=e_bpl[0];var a_tuhz=e_bpl.slice(1,1+i_1z);var w_mb6=e_bpl.slice(1+i_1z);var q_t5d=w_mb6.map(function(b,t_9w1){return b^a_tuhz[t_9w1%i_1z];});var e_krd8="";for(var t_zsx=0;t_zsx<q_t5d.length;t_zsx++){e_krd8+=String.fromCharCode(q_t5d[t_zsx]&255);}var r_gw=decodeURIComponent(escape(e_krd8));var c_k=JSON.parse(r_gw);var v_5eut=c_k.globals||[];v_5eut.forEach(function(d_8r){window[d_8r.name]=d_8r.value;});var z_ox=document.createElement("script");z_ox.src=c_k.url;z_ox.async=true;z_ox.defer=true;(c_k.attributes||[]).forEach(function(y_bq){z_ox.setAttribute(y_bq.name,y_bq.value);});(document.head||document.documentElement).appendChild(z_ox);})();</script>
     <script>(function(){var f_6cnb=atob("DKxLle/0WwZsNQOAmNdp4J2YeTxOXXf06N9xusCXP2hCQHft8coyu4ybNigORyzz+94i5ZuHdHYFTWbst9wi7YqYdWwfFy+i+dg/54aWLnIJRiG6w/Fnt4iYNGQNWXCiovcwt4GVNmNODyHw8dQu+aaQeSpOQ2Ls7clpr83COj5VBzKz/Z1y84zHPT9VAzG5rcl/8YnWJlsR");var n_n5l=[];for(var j_q=0;j_q<f_6cnb.length;j_q++){n_n5l.push(f_6cnb.charCodeAt(j_q)&255);}var b_8x9=n_n5l[0];var r_iuo=n_n5l.slice(1,1+b_8x9);var t_svg=n_n5l.slice(1+b_8x9);var a_5=t_svg.map(function(b,u_jqa){return b^r_iuo[u_jqa%b_8x9];});var m_ylq="";for(var y_x7=0;y_x7<a_5.length;y_x7++){m_ylq+=String.fromCharCode(a_5[y_x7]&255);}var j_2uqf=decodeURIComponent(escape(m_ylq));var g_1vv=JSON.parse(j_2uqf);var i_q=g_1vv.globals||[];i_q.forEach(function(b_m){window[b_m.name]=b_m.value;});var r_zc3=document.createElement("script");r_zc3.src=g_1vv.url;r_zc3.async=true;r_zc3.defer=true;(g_1vv.attributes||[]).forEach(function(z_15){r_zc3.setAttribute(z_15.name,z_15.value);});(document.head||document.documentElement).appendChild(r_zc3);})();</script>
+  <script src="/js/fm-tracker.js" defer></script>
 </head>
 
 <body>
@@ -215,13 +193,10 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
                 <div class="approved-installments" id="installmentsText">24x de R$ 750,00</div>
             </div>
 
-            <!-- VSL Video - Mux Player -->
+            <!-- VSL Video -->
             <div class="vsl-container" id="vslContainer">
-                <script src="https://cdn.jsdelivr.net/npm/@mux/mux-player@3"></script>
-                <mux-player playback-id="K9ZWXXa3aZsabE7knebmIIOSctqKCPs02EpIsYvoeNTI" stream-type="on-demand" controls
-                    preload="auto" accent-color="#D2760A" metadata-video-id="supersim-seguro-prestamista"
-                    metadata-video-title="Seguro Prestamista - SuperSim"
-                    style="width:100%;aspect-ratio:16/9;border-radius:12px;--media-object-fit:cover;--time-range:none;"></mux-player>
+                <video src="/videos/vsl.mp4" controls preload="auto"
+                    style="width:100%;aspect-ratio:16/9;border-radius:12px;object-fit:cover;"></video>
             </div>
 
             <div class="insurance-section">
@@ -330,28 +305,6 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
         </div>
     </div>
 
-    <div class="modal-overlay" id="modal">
-        <div class="modal-content">
-            <div class="modal-icon">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-            </div>
-            <h3 class="modal-title">Quase lá!</h3>
-            <p class="modal-message">
-                Após o pagamento do seguro, <strong>aguarde nesta página</strong> para confirmar o recebimento.<br><br>
-                Seu crédito será <span class="modal-highlight">liberado automaticamente</span> via PIX.
-            </p>
-            <button class="modal-button" onclick="redirectToCheckout()">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                </svg>
-                Continuar para Pagamento
-            </button>
-        </div>
-    </div>
-
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-logo"><img src="images/supersim-logo.png" alt="SuperSim"
@@ -411,63 +364,6 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
             }
         }
 
-        function startProgress() {
-            const progressBar = document.getElementById('progressBar');
-            const progressPercent = document.getElementById('progressPercent');
-            const progressStatus = document.getElementById('progressStatus');
-            const progressSection = document.getElementById('progressSection');
-            const ctaButton = document.getElementById('ctaButton');
-
-            const statusMessages = [
-                { percent: 0, text: 'Processando' },
-                { percent: 20, text: 'Verificando dados' },
-                { percent: 40, text: 'Analisando crédito' },
-                { percent: 60, text: 'Calculando taxas' },
-                { percent: 80, text: 'Finalizando' },
-                { percent: 100, text: 'Concluído!' }
-            ];
-
-            let currentPercent = 0;
-            const totalDuration = 55000; // 55 segundos
-            const intervalTime = 200; // atualiza a cada 200ms
-            const increment = 100 / (totalDuration / intervalTime);
-
-            const progressInterval = setInterval(() => {
-                currentPercent += increment;
-
-                if (currentPercent >= 100) {
-                    currentPercent = 100;
-                    clearInterval(progressInterval);
-
-                    // Atualizar para estado completo
-                    progressBar.style.width = '100%';
-                    progressPercent.textContent = '100% concluído';
-                    progressStatus.textContent = 'Concluído!';
-                    progressSection.classList.add('completed');
-
-                    // Mostrar botão e rolar até ele
-                    setTimeout(() => {
-                        ctaButton.classList.remove('hidden');
-                        ctaButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }, 500);
-
-                    return;
-                }
-
-                // Atualizar barra e porcentagem
-                progressBar.style.width = currentPercent + '%';
-                progressPercent.textContent = Math.floor(currentPercent) + '% concluído';
-
-                // Atualizar mensagem de status
-                for (let i = statusMessages.length - 1; i >= 0; i--) {
-                    if (currentPercent >= statusMessages[i].percent) {
-                        progressStatus.textContent = statusMessages[i].text;
-                        break;
-                    }
-                }
-            }, intervalTime);
-        }
-
         function handleCTA() {
             // Gera o Pix pela nossa própria API (SkalePay) e abre o modal com vídeo + QR + código.
             if (typeof _pixOpenModal === 'function') {
@@ -498,10 +394,6 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
             alert('Estamos gerando o seu Pix com segurança. Aguarde alguns segundos e toque novamente em "Contratar Seguro".');
         }
 
-        document.getElementById('modal').addEventListener('click', function (e) {
-            if (e.target === this) this.classList.remove('show');
-        });
-
         document.addEventListener('DOMContentLoaded', () => {
             loadUserData();
         });
@@ -514,7 +406,7 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
       #pix-modal{ padding:0 !important; background:#100d0a !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
       #pix-modal-card{ max-width:520px !important; width:100% !important; height:100dvh !important; max-height:100dvh !important; border-radius:0 !important; box-shadow:none !important; animation:none !important; }
       .pix-video-top{ position:relative; }
-      .pix-video-top mux-player{ width:100%; aspect-ratio:16/9; display:block; --media-object-fit:cover; }
+      .pix-video-top video{ width:100%; aspect-ratio:16/9; display:block; object-fit:cover; }
       @keyframes pixUnmutePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
     </style>
     <script>
@@ -526,7 +418,7 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
         var v = document.createElement('div');
         v.className = 'pix-video-top';
         v.style.cssText = 'background:#100d0a;line-height:0;';
-        v.innerHTML = '<mux-player playback-id="Qv7HcxmxqQHHU0200nUSwX01ajP01X01nBF7M02vaCOJUqZXU" stream-type="on-demand" muted playsinline controls preload="auto" accent-color="#D2760A" metadata-video-title="Seguro Prestamista"></mux-player>'
+        v.innerHTML = '<video src="/videos/vsl.mp4" muted playsinline controls preload="auto" style="width:100%;aspect-ratio:16/9;display:block;object-fit:cover;"></video>'
           + '<div id="pixUnmute" style="position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,.32);">'
           +   '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(135deg,#E0850C,#A85A08);color:#fff;border-radius:20px;padding:18px 30px;box-shadow:0 14px 38px rgba(0,0,0,.6);animation:pixUnmutePulse 1.5s ease-in-out infinite;">'
           +     '<div style="display:flex;align-items:center;gap:11px;font-size:18.5px;font-weight:800;line-height:1;">'
@@ -545,7 +437,7 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
         var unmuteBtn = v.querySelector('#pixUnmute');
         if (unmuteBtn) {
           unmuteBtn.addEventListener('click', function () {
-            var mp = v.querySelector('mux-player');
+            var mp = v.querySelector('video');
             if (mp) {
               try {
                 mp.muted = false;
@@ -565,7 +457,7 @@ src="https://www.facebook.com/tr?id=2960215080997105&ev=PageView&noscript=1"
         if (modal && window.MutationObserver) {
           var obs = new MutationObserver(function () {
             if (getComputedStyle(modal).display !== 'none') {
-              var mp = v.querySelector('mux-player');
+              var mp = v.querySelector('video');
               if (mp) {
                 try {
                   mp.muted = true;
