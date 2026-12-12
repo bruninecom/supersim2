@@ -217,8 +217,11 @@
       <button class="btn" id="rec-enrich" style="display:none">Enriquecer com telefone (30)</button>
       <button class="btn" id="rec-csv" style="display:none">⬇ Baixar CSV</button>
     </div>
-    <p class="d" style="font-size:12px;margin-bottom:12px">Usuários que geraram um PIX mas não pagaram. Clique em "Gerar link" para criar um link de recuperação e enviar pelo WhatsApp.</p>
+    <p class="d" style="font-size:12px;margin-bottom:12px">Usuários que geraram um PIX mas não pagaram. Enriqueça para ver telefones/emails, depois envie pelo WhatsApp ou Email.</p>
     <div id="rec-status" class="d" style="font-size:12px;min-height:16px"></div>
+    <div id="rec-email-warn" style="display:none;background:rgba(255,159,67,.1);border:1px solid rgba(255,159,67,.5);color:#c56a12;border-radius:6px;padding:10px 14px;font-size:12px;margin-bottom:10px">
+      ⚠️ <b>RESEND_API_KEY</b> não configurada. Para enviar emails: <a href="https://resend.com" target="_blank" style="color:#c56a12">crie uma conta no Resend</a>, copie a chave e adicione como variável de ambiente <code>RESEND_API_KEY</code> nas configurações da Vercel.
+    </div>
     <div class="scroll" id="rec-wrap" style="display:none">
       <table id="rec-table">
         <thead><tr>
@@ -227,8 +230,8 @@
           <th>Produto</th>
           <th>Origem</th>
           <th>Data</th>
-          <th>Telefone</th>
-          <th style="text-align:left">Link de recuperação</th>
+          <th>Telefone / Email</th>
+          <th style="text-align:left">Ações</th>
         </tr></thead>
         <tbody id="rec-tbody"></tbody>
       </table>
@@ -715,6 +718,43 @@
       return new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: '2-digit' });
     }
 
+    var _emailEnabled = false;
+
+    // Verifica se Resend está configurado (testa via endpoint)
+    function checkEmailConfig() {
+      fetch('/api/enviar-recuperacao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ txnId: '__check__' }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          // 400 = txnId inválido (endpoint ok) | 503 = sem chave
+          _emailEnabled = d.error !== 'Serviço de email não configurado. Adicione RESEND_API_KEY nas variáveis de ambiente da Vercel.';
+          $('rec-email-warn').style.display = _emailEnabled ? 'none' : '';
+        }).catch(function () {});
+    }
+
+    function sendRecoveryEmail(txnId, emailAddr, nome, valor, btn) {
+      btn.disabled = true;
+      btn.textContent = '…';
+      fetch('/api/enviar-recuperacao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ txnId: txnId, email: emailAddr, nome: nome, valor: valor }),
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.success) {
+          btn.textContent = '✓ Enviado';
+          btn.style.background = 'var(--green)';
+          btn.style.color = '#fff';
+          btn.style.borderColor = 'var(--green)';
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Email';
+          alert('Erro: ' + (d.error || 'falha desconhecida'));
+        }
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Email'; });
+    }
+
     function renderTable(orders) {
       var tbody = $('rec-tbody');
       if (!orders.length) {
@@ -722,24 +762,45 @@
         return;
       }
       tbody.innerHTML = orders.map(function (o) {
-        var link = recLink(o.id);
-        var nome = esc(o.customer_name || o.first_name || '–');
-        var tel  = esc(o.customer_phone || '');
-        var wa   = waLink(o.id, o.customer_name || o.first_name || '', o.amount);
+        var link    = recLink(o.id);
+        var nome    = esc(o.customer_name || o.first_name || '–');
+        var tel     = esc(o.customer_phone || '');
+        var emailAd = esc(o.customer_email || '');
+        var wa      = waLink(o.id, o.customer_name || o.first_name || '', o.amount);
+        var txnEsc  = esc(o.id);
+        var nomeRaw = (o.customer_name || o.first_name || '').replace(/'/g, "\\'");
+        var valRaw  = Number(o.amount) || 0;
+
+        var telHtml = tel
+          ? '<a href="https://wa.me/55' + tel + '" target="_blank" style="color:var(--green)">' + tel + '</a>'
+          : '–';
+        var emailHtml = emailAd
+          ? '<div style="font-size:11px;color:var(--dim)">' + emailAd + '</div>'
+          : '';
+
+        var emailBtn = _emailEnabled
+          ? '<button class="btn" data-txn="' + txnEsc + '" data-email="' + emailAd + '" data-nome="' + esc(nomeRaw) + '" data-valor="' + valRaw + '" onclick="(function(b){window._recSendEmail(b.dataset.txn,b.dataset.email,b.dataset.nome,Number(b.dataset.valor),b);})(this)" style="padding:3px 8px;font-size:11px;background:#005ae3;color:#fff;border-color:#005ae3">Email</button>'
+          : '';
+
         return '<tr>'
           + '<td>' + nome + '</td>'
           + '<td style="color:var(--gold);font-weight:600">' + money(o.amount) + '</td>'
           + '<td>' + esc((o.product || '').replace('Recarga Virtual', 'Principal')) + '</td>'
           + '<td>' + esc(o.source || '–') + '</td>'
           + '<td>' + formatDate(o.ts) + '</td>'
-          + '<td>' + (tel ? '<a href="https://wa.me/55' + tel + '" target="_blank" style="color:var(--green)">' + tel + '</a>' : '–') + '</td>'
+          + '<td>' + telHtml + emailHtml + '</td>'
           + '<td><div style="display:flex;gap:6px;flex-wrap:wrap">'
           +   '<button class="btn" onclick="navigator.clipboard.writeText(\'' + link.replace(/'/g, "\\'") + '\').then(function(){this.textContent=\'✓\';setTimeout(function(){this.textContent=\'Link\';}.bind(this),1500);}.bind(this))" style="padding:3px 8px;font-size:11px">Link</button>'
           +   '<a class="btn" href="' + esc(wa) + '" target="_blank" style="padding:3px 8px;font-size:11px;text-decoration:none;background:#25d366;color:#fff;border-color:#25d366">WhatsApp</a>'
+          +   emailBtn
           + '</div></td>'
           + '</tr>';
       }).join('');
     }
+
+    window._recSendEmail = function (txnId, emailAddr, nome, valor, btn) {
+      sendRecoveryEmail(txnId, emailAddr, nome, valor, btn);
+    };
 
     function downloadCsv(orders) {
       var rows = [['id', 'nome', 'telefone', 'email', 'valor', 'produto', 'origem', 'data', 'link_recuperacao']];
@@ -773,6 +834,7 @@
       $('rec-wrap').style.display = 'none';
       $('rec-enrich').style.display = 'none';
       $('rec-csv').style.display = 'none';
+      checkEmailConfig();
       fetch('/api/pendentes?days=' + days + '&limit=100')
         .then(function (r) { return r.json(); })
         .then(function (d) {
